@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+e2e/artifacts/
+.DS_Store
+
+# free sharing mode: downloaded cloudflared + server log
+.cache/
+Alekrythae-Liuaptr-Ogretmen.html

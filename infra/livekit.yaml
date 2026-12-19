@@ -1,0 +1,14 @@
+port: 7880
+bind_addresses: ['0.0.0.0']
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  use_external_ip: true
+room:
+  max_participants: 51
+# 10-minute room tokens plus verification leeway. Required for removal/end enforcement.
+token_revocation:
+  enabled: true
+  ttl: 11m10s
+logging:
+  level: info

@@ -1,0 +1,13 @@
+{
+  "name": "@derslink/protocol",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Signaling (WebSocket) ve peer (DataChannel) mesaj sözleşmeleri — sunucu ve istemcinin tek doğruluk kaynağı.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

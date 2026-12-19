@@ -1,0 +1,7 @@
+**/dist/
+**/node_modules/
+coverage/
+e2e/artifacts/
+package-lock.json
+*.md
+Alekrythae-Liuaptr-Ogretmen.html

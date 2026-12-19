@@ -1,0 +1,11 @@
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+{$MEDIA_DOMAIN} {
+	# Avoid access logs: the SFU WebSocket handshake includes a short-lived token.
+	reverse_proxy livekit:7880
+}

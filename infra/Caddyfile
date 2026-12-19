@@ -1,0 +1,11 @@
+# Automatic HTTPS (Let's Encrypt). WebSockets are proxied transparently.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+	log {
+		output stdout
+		format console
+	}
+}

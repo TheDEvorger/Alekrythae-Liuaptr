@@ -1,0 +1,25 @@
+{
+  "name": "@derslink/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Alekrythae-Liuaptr tarayıcı istemcisi: React arayüzü + framework'ten bağımsız WebRTC çekirdeği.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@derslink/protocol": "1.0.0",
+    "livekit-client": "^2.26.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  }
+}

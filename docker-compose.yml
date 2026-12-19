@@ -1,0 +1,58 @@
+# Production stack: Alekrythae-Liuaptr app + Caddy (automatic HTTPS) + coturn (TURN relay).
+#   1) npm run setup -- --origin https://ders.example.com   (creates .env)
+#   2) add DOMAIN and PUBLIC_IP to .env
+#   3) docker compose up -d --build
+name: derslink
+
+services:
+  app:
+    build: .
+    image: derslink:latest
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: '8080'
+      TRUST_PROXY: 'true'
+      PUBLIC_ORIGIN: https://${DOMAIN:?set DOMAIN in .env}
+      STUN_URLS: stun:${DOMAIN}:3478
+      TURN_URLS: turn:${DOMAIN}:3478?transport=udp,turn:${DOMAIN}:3478?transport=tcp
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    expose: ['8080']
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  coturn:
+    image: coturn/coturn:4.6
+    restart: unless-stopped
+    # Host networking: TURN relays need a wide UDP port range without NAT in between.
+    network_mode: host
+    volumes:
+      - ./infra/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    command:
+      - -c
+      - /etc/coturn/turnserver.conf
+      - --static-auth-secret=${TURN_SECRET:?set TURN_SECRET in .env}
+      - --realm=${DOMAIN}
+      - --external-ip=${PUBLIC_IP:?set PUBLIC_IP in .env}
+
+volumes:
+  caddy_data:
+  caddy_config:

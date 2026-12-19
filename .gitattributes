@@ -1,0 +1,10 @@
+# Store text with LF; Windows launchers are checked out (and zipped by GitHub) with CRLF for cmd.exe.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.command text eol=lf
+*.sh text eol=lf
+
+*.png binary
+*.webp binary
+*.ico binary

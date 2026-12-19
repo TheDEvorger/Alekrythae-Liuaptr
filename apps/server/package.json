@@ -1,0 +1,29 @@
+{
+  "name": "@derslink/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Alekrythae-Liuaptr sinyal sunucusu: kimlik doğrulama, ders odaları, bekleme salonu, WebRTC sinyal aktarımı, TURN kimlik bilgileri.",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "build": "tsup",
+    "start": "node --env-file-if-exists=../../.env dist/index.js"
+  },
+  "dependencies": {
+    "@derslink/protocol": "1.0.0",
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@fastify/websocket": "^11.3.8",
+    "fastify": "^5.12.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2",
+    "pino-pretty": "^13.2.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "ws": "^8.23.2"
+  }
+}

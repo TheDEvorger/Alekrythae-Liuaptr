@@ -1,0 +1,51 @@
+{
+  "name": "alekrythae-liuaptr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Güvenli, sınırsız süreli, 1'e 1 canlı ders platformu (WebRTC P2P, ekran paylaşımı, tahta, dosya, kayıt).",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "tsx scripts/setup.ts",
+    "dev": "concurrently -k -n server,web -c cyan,magenta \"npm run dev -w @derslink/server\" \"npm run dev -w @derslink/web\"",
+    "build": "npm run build -w @derslink/web && npm run build -w @derslink/server",
+    "start": "npm run start -w @derslink/server",
+    "ucretsiz": "tsx scripts/share.ts",
+    "share": "tsx scripts/share.ts",
+    "monitor": "tsx scripts/screen-monitor.ts",
+    "typecheck": "tsc -p packages/protocol && tsc -p apps/server && tsc -p apps/web && tsc -p scripts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "node e2e/lesson.e2e.mjs",
+    "e2e:group": "node e2e/group.e2e.mjs",
+    "e2e:launcher": "node e2e/launcher.e2e.mjs",
+    "e2e:startup": "node e2e/startup.e2e.mjs",
+    "e2e:cloudflare": "node e2e/cloudflare.e2e.mjs",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "hash-password": "tsx scripts/hash-password.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.1.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.8.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

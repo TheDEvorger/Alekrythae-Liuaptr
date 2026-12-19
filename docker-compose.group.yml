@@ -1,0 +1,29 @@
+# Add to the standard stack: docker compose -f docker-compose.yml -f docker-compose.group.yml up -d --build
+services:
+  app:
+    environment:
+      LIVEKIT_URL: wss://${MEDIA_DOMAIN:?set MEDIA_DOMAIN in .env}
+      LIVEKIT_INTERNAL_URL: http://livekit:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?set LIVEKIT_API_KEY in .env}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET in .env}
+    depends_on: [livekit]
+  caddy:
+    environment:
+      MEDIA_DOMAIN: ${MEDIA_DOMAIN}
+    volumes:
+      - ./infra/Caddyfile.group:/etc/caddy/Caddyfile:ro
+  livekit:
+    image: livekit/livekit-server:v1.14.0
+    command: ['--config', '/etc/livekit.yaml']
+    environment:
+      LIVEKIT_KEYS: '${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}'
+    ports:
+      - '7881:7881/tcp'
+      - '7882:7882/udp'
+    volumes:
+      - ./infra/livekit.yaml:/etc/livekit.yaml:ro
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
