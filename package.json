@@ -1,6 +1,6 @@
 {
   "name": "alekrythae-liuaptr",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "private": true,
   "description": "Güvenli, sınırsız süreli, 1'e 1 canlı ders platformu (WebRTC P2P, ekran paylaşımı, tahta, dosya, kayıt).",
   "type": "module",
@@ -31,6 +31,7 @@
     "e2e:launcher": "node e2e/launcher.e2e.mjs",
     "e2e:startup": "node e2e/startup.e2e.mjs",
     "e2e:cloudflare": "node e2e/cloudflare.e2e.mjs",
+    "shots": "node e2e/readme-shots.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "hash-password": "tsx scripts/hash-password.ts"
   },

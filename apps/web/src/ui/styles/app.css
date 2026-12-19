@@ -1382,7 +1382,8 @@ textarea:focus {
     display: none;
   }
   .room--panel {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): a bare 1fr grows to the header's nowrap title and pushes the page past the screen. */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'header' 'stage' 'bar';
   }
   .room__panel {

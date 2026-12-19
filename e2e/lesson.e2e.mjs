@@ -304,6 +304,17 @@ try {
     await student.waitForSelector('.msg--peer a[href="https://example.org/turev"]');
   });
 
+  await step('open chat panel fits a phone-sized screen', async () => {
+    await student.setViewportSize({ width: 390, height: 844 });
+    await student.waitForSelector('.room__panel .chat');
+    const size = await student.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      screen: window.innerWidth,
+    }));
+    await student.setViewportSize({ width: 1440, height: 900 });
+    if (size.page > size.screen) throw new Error(`page is ${size.page}px wide on a ${size.screen}px screen`);
+  });
+
   await step('whiteboard strokes sync to the student', async () => {
     await teacher.click('button[title="Tahta (B)"]');
     const canvas = teacher.locator('.board-canvas');
