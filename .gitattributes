@@ -1,5 +1,5 @@
-# Store text with LF. Windows launchers are stored as-is with CRLF, so cmd.exe gets CRLF from a
-# clone and from GitHub's source zip alike (GitHub's archives do not apply eol conversion).
+# Store text with LF. Windows launchers are stored as-is with CRLF, so cmd.exe gets CRLF from any
+# checkout or source archive regardless of the client's eol settings.
 * text=auto eol=lf
 *.bat -text
 *.cmd -text
