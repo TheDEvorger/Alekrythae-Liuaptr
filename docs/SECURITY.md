@@ -146,7 +146,11 @@ Bir açık bulursanız lütfen herkese açık bir issue açmak yerine depo sahib
 
 LiveKit erişim tokenı yalnızca öğretmen tarafından kabul edilmiş katılımcının welcome mesajında verilir.
 Token odasına ve kimliğine bağlıdır; öğrenciye yönetici yetkisi verilmez. Grup anahtarı öğretmenin
-tarayıcısında üretilir, davetin fragmanına eklenir, uygulama API'sine gönderilmez. WhatsApp paylaşımı
+tarayıcısında üretilir, davetin fragmanına eklenir, uygulama API'sine gönderilmez. Öğretmen tarayıcısı
+anahtarı sayfa yenilemesinde gönderilmiş davetler çalışmaya devam etsin diye `localStorage`'da tutar.
+Ders bitince o odanın anahtarı silinir. Öğretmen paneli de her yenilemede sunucunun artık listelemediği
+(bitmiş, süresi dolmuş, sunucu yeniden başladığı için kaybolmuş) odaların anahtarlarını siler. Öğrencinin
+kopyası yalnızca sekmenin `sessionStorage`'ındadır ve ders bitince orada da silinir. WhatsApp paylaşımı
 wa.me metin sorgusuna bütün daveti koyar; Meta davet tokenını **ve şifreleme anahtarını** görebilir.
 
 Medya ve kontrol/dosya paketleri LiveKit SDK'sında E2EE ile korunur. WebSocket ve SDK sinyal mesajları

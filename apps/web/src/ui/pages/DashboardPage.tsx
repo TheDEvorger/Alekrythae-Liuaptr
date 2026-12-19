@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, type RoomSummary, type SharingStatus } from '../../app/api';
 import { navigate } from '../../app/router';
+import { beginRoomSecretCleanup } from '../../core/rtc/roomSecret';
 import { Icon } from '../components/Icon';
 import { InviteActions } from '../components/InviteActions';
 import { Moon, SkyMoon } from '../components/Moon';
@@ -22,8 +23,10 @@ export function DashboardPage({
   const [sharing, setSharing] = useState<SharingStatus>();
 
   const refresh = useCallback(async () => {
+    const cleanUpKeys = beginRoomSecretCleanup();
     try {
       const result = await api.listRooms();
+      cleanUpKeys(result.rooms.map((room) => room.id));
       setRooms(result.rooms);
       setSharing(result.sharing);
       setError(null);

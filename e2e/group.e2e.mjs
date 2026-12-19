@@ -308,6 +308,17 @@ try {
     for (const student of COUNT <= 4 ? students.slice(1) : students)
       await student.waitForSelector('text=Ders sona erdi');
     await revoked(oldToken);
+    // The key is useless once the room is gone: no copy stays in the teacher's or a student's browser.
+    const key = `liuaptr:encryption:${roomId}`;
+    await teacher.waitForFunction((name) => localStorage.getItem(name) === null, key);
+    await students[1].waitForFunction((name) => sessionStorage.getItem(name) === null, key);
+  });
+  await step('teacher dashboard drops keys of rooms the server no longer has', async () => {
+    const stale = 'liuaptr:encryption:stale_room_1';
+    await teacher.evaluate((name) => localStorage.setItem(name, 'k'.repeat(43)), stale);
+    await teacher.goto(ORIGIN);
+    await teacher.waitForSelector('input[aria-label="Ders başlığı"]');
+    await teacher.waitForFunction((name) => localStorage.getItem(name) === null, stale);
   });
   assert(
     !logs.some((line) => line.startsWith('BROWSER ')),

@@ -21,7 +21,7 @@ import { LessonRecorder, type RecordingScene } from '../recording/LessonRecorder
 import { SCREEN_CODECS, VOICE_CODECS } from '../rtc/codecs';
 import { PeerSession, type PeerTransport, type TrackSlot } from '../rtc/PeerSession';
 import { GroupSession } from '../rtc/GroupSession';
-import { ensureRoomSecret, getRoomSecret } from '../rtc/roomSecret';
+import { ensureRoomSecret, forgetRoomSecret, getRoomSecret } from '../rtc/roomSecret';
 import { computeGroupSafetyCode } from '../rtc/safetyCode';
 import { tr } from '../../ui/i18n/tr';
 import { PROFILES, micProfile, screenProfile, type AudioMode } from '../rtc/senderProfiles';
@@ -593,6 +593,9 @@ export class LessonController {
     this.captureTimer = null;
     await this.stopRecording().catch(() => {});
     this.clearResume();
+    // Only an ended room makes the key useless: after "left" or "replaced" the teacher (or another
+    // tab sharing this storage) may still rejoin with the invites already sent.
+    if (phase === 'ended') forgetRoomSecret(this.opts.roomId);
     this.dropPeer();
     this.group?.close();
     this.group = null;

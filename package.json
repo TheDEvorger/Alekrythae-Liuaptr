@@ -1,6 +1,6 @@
 {
   "name": "alekrythae-liuaptr",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Güvenli, sınırsız süreli, 1'e 1 canlı ders platformu (WebRTC P2P, ekran paylaşımı, tahta, dosya, kayıt).",
   "type": "module",
