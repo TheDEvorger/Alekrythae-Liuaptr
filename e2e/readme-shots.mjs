@@ -5,6 +5,7 @@
  *
  *   npm run build && npm run shots
  *   LIVEKIT_SERVER_BIN=/path/to/livekit-server npm run shots   # also renders the group lesson
+ *   npm run shots -- social                                    # only parts: banner lesson group social
  */
 import { spawn } from 'node:child_process';
 import { randomBytes, scryptSync } from 'node:crypto';
@@ -668,6 +669,62 @@ async function banner() {
   await save(page, 'banner', 300);
 }
 
+/** GitHub social preview card (Settings → Social preview): 1280×640 PNG, kept under 1 MB. */
+async function socialPreview() {
+  const image = (file) => readFileSync(file).toString('base64');
+  const moon = image(path.join(ROOT, 'apps/web/src/ui/assets/bluemoon-960.webp'));
+  const lesson = image(path.join(OUT, 'lesson-screen.webp'));
+  const page = await browser.newPage({ viewport: { width: 1280, height: 640 }, deviceScaleFactor: 1 });
+  const stars = Array.from({ length: 190 }, () => {
+    const size = Math.random() < 0.85 ? 1 : 2;
+    return `${Math.round(Math.random() * 1280)}px ${Math.round(Math.random() * 640)}px 0 ${size - 1}px rgba(255,255,255,${(0.2 + Math.random() * 0.6).toFixed(2)})`;
+  }).join(',');
+  await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
+    html,body{margin:0;width:1280px;height:640px;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif}
+    body{position:relative;color:#e6f6ff;background:radial-gradient(560px 460px at 82% 18%,rgba(79,205,236,.2),transparent 70%),
+      radial-gradient(900px 600px at 10% -20%,#072a44,transparent 70%),
+      radial-gradient(700px 360px at 100% 115%,rgba(255,106,61,.14),transparent 70%),#020b16}
+    .stars{position:absolute;width:1px;height:1px;box-shadow:${stars}}
+    .moon{position:absolute;right:-40px;top:-60px;width:400px;height:400px;border-radius:50%;
+      filter:drop-shadow(0 0 60px rgba(79,205,236,.55))}
+    .text{position:absolute;left:72px;top:78px;width:520px}
+    .eyebrow{font-size:21px;font-weight:700;letter-spacing:.34em;color:#4fcdec}
+    h1{margin:2px 0 0;font-size:112px;line-height:1.02;font-weight:800;letter-spacing:-2px;
+      background:linear-gradient(90deg,#ffffff,#9fe6f8 55%,#4fcdec);-webkit-background-clip:text;color:transparent}
+    p{margin:14px 0 28px;font-size:27px;line-height:1.3;color:#b9d6e6}
+    .chips{display:flex;flex-wrap:wrap;gap:10px}
+    .chip{padding:8px 15px;border-radius:999px;font-size:17px;font-weight:600;color:#dff6ff;
+      background:linear-gradient(180deg,rgba(12,44,72,.88),rgba(4,18,32,.92));border:1px solid rgba(79,205,236,.35)}
+    .chip.ember{border-color:rgba(255,106,61,.55)}
+    .shot{position:absolute;right:58px;bottom:70px;width:600px;border-radius:14px;
+      border:1px solid rgba(79,205,236,.45);box-shadow:0 0 0 6px rgba(2,11,22,.65),0 24px 70px rgba(0,0,0,.6),0 0 60px rgba(79,205,236,.25);
+      transform:perspective(1600px) rotateY(-13deg) rotateX(3deg);transform-origin:right center}
+    .footer{position:absolute;left:72px;bottom:44px;font-size:18px;color:#7fa6bd;letter-spacing:.02em}
+  </style></head><body><div class="stars"></div>
+    <img class="moon" src="data:image/webp;base64,${moon}" alt="">
+    <img class="shot" src="data:image/webp;base64,${lesson}" alt="">
+    <div class="text"><div class="eyebrow">ALEKRYTHAE</div><h1>Liuaptr</h1>
+      <p>Güvenli, süresiz, uçtan uca şifreli<br>canlı ders platformu</p>
+      <div class="chips"><span class="chip">🔒 Uçtan uca şifreli</span><span class="chip">⏱️ Süre sınırı yok</span>
+      <span class="chip">👥 50 öğrenciye kadar</span><span class="chip">✏️ Ekran üzerine çizim</span>
+      <span class="chip ember">📱 Öğrenciye kurulum yok</span></div>
+    </div>
+    <div class="footer">github.com/TheDEvorger/Alekrythae-Liuaptr</div></body></html>`);
+  await page.evaluate(() => document.fonts.ready);
+  for (const img of await page.locator('img').all()) await img.evaluate((el) => el.decode());
+  await page.waitForTimeout(300);
+  const png = await page.screenshot();
+  if (png.length >= 1024 * 1024)
+    throw new Error(`social preview is ${png.length} bytes; GitHub needs < 1 MB`);
+  writeFileSync(path.join(OUT, 'social-preview.png'), png);
+  console.log(`saved docs/images/social-preview.png (${Math.round(png.length / 1024)} KB)`);
+  await page.close();
+}
+
+/** `npm run shots` renders everything; `npm run shots -- social banner` renders only the named parts. */
+const only = new Set(process.argv.slice(2));
+const wanted = (part) => only.size === 0 || only.has(part);
+
 try {
   browser = await chromium.launch({
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
@@ -681,10 +738,14 @@ try {
     ],
   });
   converter = await browser.newPage();
-  await banner();
-  await oneToOne();
-  if (process.env.LIVEKIT_SERVER_BIN) await group(process.env.LIVEKIT_SERVER_BIN);
-  else console.log('LIVEKIT_SERVER_BIN not set: group shots skipped');
+  if (wanted('banner')) await banner();
+  if (wanted('lesson')) await oneToOne();
+  if (wanted('group')) {
+    if (process.env.LIVEKIT_SERVER_BIN) await group(process.env.LIVEKIT_SERVER_BIN);
+    else console.log('LIVEKIT_SERVER_BIN not set: group shots skipped');
+  }
+  // After the lesson shots, so the card shows the freshly rendered lesson screen.
+  if (wanted('social')) await socialPreview();
   const errors = logs.filter((line) => line.startsWith('BROWSER '));
   if (errors.length) throw new Error(errors.join('\n'));
 } catch (error) {
