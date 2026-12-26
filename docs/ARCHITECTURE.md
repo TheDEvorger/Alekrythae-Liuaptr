@@ -121,6 +121,7 @@ LessonController
  ├─ PeerMessenger     (DataChannel 0 üzerinde şemalı mesajlaşma)
  ├─ FileTransfer      (DataChannel 1, teklif/onay, parça, SHA-256)
  ├─ BoardSync         (BoardModel ↔ PeerMessenger, toplu nokta gönderimi)
+ ├─ Stopwatch         (öğretmenin kronometresi; geçen süre gönderilir, saatler karşılaştırılmaz)
  └─ LessonRecorder    (canvas birleştirici + WebAudio karışımı + MediaRecorder)
 ```
 

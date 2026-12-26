@@ -1,7 +1,7 @@
 /**
  * End-to-end lesson test in two real Chromium browsers (fake camera/mic):
  * teacher login -> create lesson -> student knocks -> admit -> P2P media ->
- * safety code match -> chat -> whiteboard sync -> screen share -> file transfer
+ * safety code match -> chat -> stopwatch -> whiteboard sync -> screen share -> file transfer
  * -> student page reload (session resume) -> end lesson.
  *
  *   npm run build && npm run e2e
@@ -315,6 +315,72 @@ try {
     if (size.page > size.screen) throw new Error(`page is ${size.page}px wide on a ${size.screen}px screen`);
   });
 
+  await step('stopwatch starts, stops and resets from the header; the student mirrors it', async () => {
+    const box = '.room-header .stopwatch';
+    const time = `${box} .stopwatch__time`;
+    const button = (label) => `${box} button[aria-label="${label}"]`;
+    const text = (page) =>
+      page
+        .locator(time)
+        .innerText()
+        .then((t) => t.trim());
+    const shows = (page, pattern) =>
+      page.waitForFunction(
+        ([selector, source]) =>
+          new RegExp(source).test(document.querySelector(selector)?.textContent.trim() ?? ''),
+        [time, pattern],
+        { timeout: 10_000 },
+      );
+    if (await student.locator(box).count()) throw new Error('student sees an unused stopwatch');
+    await shows(teacher, '^00:00$');
+    if (!(await teacher.locator(button('Kronometreyi sıfırla')).isDisabled()))
+      throw new Error('reset is enabled on an unused stopwatch');
+
+    await teacher.click(button('Kronometreyi başlat'));
+    for (const page of [teacher, student]) await shows(page, '^00:0[2-9]$');
+    if (await student.locator(`${box} button`).count()) throw new Error('student can control the stopwatch');
+
+    await teacher.click(button('Kronometreyi durdur'));
+    const stopped = await text(teacher);
+    await shows(student, `^${stopped}$`);
+    await teacher.waitForTimeout(1_500);
+    for (const page of [teacher, student])
+      if ((await text(page)) !== stopped) throw new Error('stopwatch kept counting after stop');
+
+    await teacher.click(button('Kronometreyi sıfırla'));
+    await shows(teacher, '^00:00$');
+    await student.waitForSelector(box, { state: 'detached' });
+
+    // Left running for the phone-size check, then stopped so the reload step can compare exactly.
+    await teacher.click(button('Kronometreyi başlat'));
+    for (const page of [teacher, student]) await shows(page, '^00:0[1-9]$');
+    await shot(teacher, '06b-stopwatch-teacher');
+    for (const page of [teacher, student]) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const fits = await page.evaluate((selector) => {
+        const el = document.querySelector(selector);
+        const rect = el.getBoundingClientRect();
+        // Every part (time and each button) must be on top, not covered by the status chips.
+        const uncovered = [...el.querySelectorAll('.stopwatch__time, button')].every((part) => {
+          const r = part.getBoundingClientRect();
+          return part.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        });
+        return (
+          document.documentElement.scrollWidth <= innerWidth &&
+          rect.width > 0 &&
+          rect.left >= 0 &&
+          rect.right <= innerWidth &&
+          uncovered
+        );
+      }, box);
+      await shot(page, `06c-stopwatch-phone-${page === teacher ? 'teacher' : 'student'}`);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      if (!fits) throw new Error('stopwatch does not fit a phone-sized header');
+    }
+    await teacher.click(button('Kronometreyi durdur'));
+    await shows(student, `^${await text(teacher)}$`);
+  });
+
   await step('whiteboard strokes sync to the student', async () => {
     await teacher.click('button[title="Tahta (B)"]');
     const canvas = teacher.locator('.board-canvas');
@@ -433,6 +499,8 @@ try {
     const t = await teacher.locator('.chip--safe .sas').innerText();
     const s = await student.locator('.chip--safe .sas').innerText();
     if (t !== s) throw new Error('safety code mismatch after resume');
+    const time = (await teacher.locator('.stopwatch__time').innerText()).trim();
+    await student.waitForSelector(`.stopwatch__time:has-text("${time}")`);
   });
 
   await step('teacher ends the lesson for everyone', async () => {

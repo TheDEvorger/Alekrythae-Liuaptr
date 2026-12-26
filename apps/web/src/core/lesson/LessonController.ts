@@ -30,6 +30,7 @@ import { SignalingClient } from '../signaling/SignalingClient';
 import { randomId } from '../util/ids';
 import { createLogger } from '../util/logger';
 import { Store } from '../util/store';
+import { IDLE_STOPWATCH, Stopwatch } from './Stopwatch';
 import {
   TERMINAL_PHASES,
   type ChatEntry,
@@ -84,6 +85,8 @@ export class LessonController {
   readonly store: Store<LessonState>;
   readonly board = new BoardModel();
   readonly boardSync: BoardSync;
+  /** Run by the teacher; students mirror it. */
+  readonly stopwatch: Stopwatch;
   readonly files = {
     answer: (id: string, accept: boolean) => this.forFiles((files) => files.answer(id, accept)),
     cancel: (id: string) => this.forFiles((files) => files.cancel(id)),
@@ -129,12 +132,17 @@ export class LessonController {
       unreadChat: 0,
       transfers: [],
       recording: { local: false, peer: false, startedAt: null },
+      stopwatch: IDLE_STOPWATCH,
       stats: null,
       notices: [],
       startedAt: null,
     });
 
     this.boardSync = new BoardSync(this.board, (message) => this.send(message));
+    this.stopwatch = new Stopwatch({
+      send: (message) => this.send(message),
+      onChange: (stopwatch) => this.store.set({ stopwatch }),
+    });
     this.signaling = new SignalingClient({
       url: opts.signalingUrl ?? defaultSignalingUrl(),
       hello: () => this.buildHello(),
@@ -839,7 +847,10 @@ export class LessonController {
 
   private onControlOpen(link: PeerLink): void {
     this.sendMediaState();
-    if (this.role === 'teacher') this.boardSync.sendSnapshot((message) => link.messenger.send(message));
+    if (this.role === 'teacher') {
+      this.boardSync.sendSnapshot((message) => link.messenger.send(message));
+      link.messenger.send(this.stopwatch.snapshot());
+    }
     if (this.recorder) link.messenger.send({ t: 'recording', active: true });
   }
 
@@ -866,6 +877,9 @@ export class LessonController {
         if (msg.active && !was) this.notify('warn', 'Bu ders şu anda kaydediliyor.');
         return;
       }
+      case 'stopwatch':
+        if (link.participant.role === 'teacher') this.stopwatch.apply(msg);
+        return;
       case 'file-offer':
         link.files.handleControl(msg);
         this.notify('info', `Dosya teklif edildi: ${msg.name}`);

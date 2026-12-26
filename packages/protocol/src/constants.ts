@@ -29,6 +29,8 @@ export const LIMITS = {
   BOARD_POINTS_PER_MESSAGE: 256,
   BOARD_POINTS_PER_STROKE: 4_000,
   BOARD_MAX_STROKES_PER_LAYER: 3_000,
+  /** The lesson stopwatch stops counting here. */
+  STOPWATCH_MAX_MS: 24 * 60 * 60 * 1000,
 } as const;
 
 export const ROLES = ['teacher', 'student'] as const;

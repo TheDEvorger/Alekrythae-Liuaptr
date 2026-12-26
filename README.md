@@ -97,6 +97,12 @@
       Wi-Fi → 4G geçişi, kısa kopmalar ve sayfa yenileme dersi bitirmez; koltuk 45 saniye tutulur.
     </td>
   </tr>
+  <tr>
+    <td colspan="3" valign="top">
+      <h3>⏱️ Ortak kronometre</h3>
+      Ders ekranının sol üstünde: öğretmen başlatır, durdurur ve sıfırlar; öğrenciler aynı süreyi görür.
+    </td>
+  </tr>
 </table>
 
 **Klavye kısayolları:** <kbd>M</kbd> mikrofon · <kbd>V</kbd> kamera · <kbd>S</kbd> ekran paylaş · <kbd>B</kbd> tahta ·
@@ -388,8 +394,8 @@ npm run shots                  # README görsellerini docs/images altına yenide
 <br>
 
 Hatalı şifre reddi → giriş → ders oluşturma → davetin adres çubuğundan silinmesi → bekleme salonu/kabul → çift
-yönlü ses+görüntü → güvenlik kodu eşleşmesi → istatistikler → sohbet → telefon boyutunda sohbet paneli → tahta
-senkronu → ekran paylaşımı + öğrencinin ekran üstüne çizimi → onaylı dosya aktarımı → sayfa yenilemede salona
+yönlü ses+görüntü → güvenlik kodu eşleşmesi → istatistikler → sohbet → telefon boyutunda sohbet paneli → kronometre
+(başlatma, durdurma, sıfırlama) → tahta senkronu → ekran paylaşımı + öğrencinin ekran üstüne çizimi → onaylı dosya aktarımı → sayfa yenilemede salona
 düşmeden geri dönüş → dersi bitirme → kullanılmış davetin geçersizliği. Ekran görüntüleri `e2e/artifacts/` altına
 yazılır.
 

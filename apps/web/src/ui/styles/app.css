@@ -355,6 +355,45 @@ textarea:focus {
   border-color: var(--danger);
   color: #fecaca;
 }
+.stopwatch {
+  flex: none;
+  gap: 4px;
+  font-family: var(--mono);
+  color: var(--text);
+}
+.stopwatch--controls {
+  padding: 2px 2px 2px 10px;
+}
+.stopwatch.is-running {
+  color: var(--accent);
+  border-color: rgba(var(--moon-rgb), 0.45);
+}
+.stopwatch__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 2px;
+}
+.stopwatch__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.stopwatch__btn:hover {
+  background: var(--surface-3);
+}
+.stopwatch__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: transparent;
+}
 .rec-dot {
   width: 8px;
   height: 8px;
@@ -1429,6 +1468,13 @@ textarea:focus {
   }
   .room-header .chip--mono,
   .quality__label {
+    display: none;
+  }
+  /* The teacher's stopwatch controls take the lesson title's place; the status chips scroll instead. */
+  .room-header__title:has(.stopwatch--controls) {
+    flex-shrink: 0;
+  }
+  .room-header__title:has(.stopwatch--controls) h1 {
     display: none;
   }
   .room-header .sas {

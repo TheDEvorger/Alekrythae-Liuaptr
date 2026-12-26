@@ -114,6 +114,12 @@ export const tr = {
     removeStudent: 'Öğrenciyi dersten çıkar',
     removeConfirm: 'Öğrenci dersten çıkarılsın mı? Davet bağlantısı da geçersiz olacak.',
   },
+  stopwatch: {
+    title: 'Kronometre',
+    start: 'Kronometreyi başlat',
+    stop: 'Kronometreyi durdur',
+    reset: 'Kronometreyi sıfırla',
+  },
   controls: {
     mic: 'Mikrofon',
     micOn: 'Sesi kapat (M)',

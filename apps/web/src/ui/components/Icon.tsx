@@ -84,6 +84,19 @@ const PATHS = {
       <circle cx="18" cy="18" r="2" />
     </>
   ),
+  timer: (
+    <>
+      <circle cx="12" cy="14" r="8" />
+      <path d="M10 2h4M12 14l3-3" />
+    </>
+  ),
+  play: <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />,
+  pause: (
+    <>
+      <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+      <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
+    </>
+  ),
   activity: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
   leave: (
     <>

@@ -5,6 +5,7 @@ import { useElapsed } from '../hooks/useElapsed';
 import { useLesson } from '../hooks/useLesson';
 import { Icon } from './Icon';
 import { Moon } from './Moon';
+import { StopwatchChip } from './StopwatchChip';
 
 export function RoomHeader({ controller }: { controller: LessonController }) {
   const room = useLesson(controller, (s) => s.room);
@@ -32,6 +33,7 @@ export function RoomHeader({ controller }: { controller: LessonController }) {
         <span className="chip chip--mono" title="Ders süresi">
           {elapsed}
         </span>
+        <StopwatchChip controller={controller} />
       </div>
 
       <div className="room-header__status">

@@ -73,6 +73,12 @@ export const peerMessageSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('media-state'), state: mediaStateSchema }),
   z.object({ t: z.literal('chat'), id: idSchema, text: chatTextSchema, ts: z.number().int().nonnegative() }),
   z.object({ t: z.literal('recording'), active: z.boolean() }),
+  z.object({
+    t: z.literal('stopwatch'),
+    running: z.boolean(),
+    /** Time already counted when the message was sent (the two clocks are never compared). */
+    elapsedMs: z.number().int().min(0).max(LIMITS.STOPWATCH_MAX_MS),
+  }),
   z.object({ t: z.literal('board-begin'), style: strokeStyleSchema, p: pointSchema }),
   z.object({
     t: z.literal('board-points'),

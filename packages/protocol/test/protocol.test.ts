@@ -76,6 +76,17 @@ describe('peerMessageSchema', () => {
     });
     expect(r.success).toBe(false);
   });
+  it('bounds stopwatch values', () => {
+    const msg = { t: 'stopwatch', running: true, elapsedMs: 0 };
+    expect(peerMessageSchema.safeParse(msg).success).toBe(true);
+    for (const bad of [
+      { elapsedMs: -1 },
+      { elapsedMs: 1.5 },
+      { elapsedMs: LIMITS.STOPWATCH_MAX_MS + 1 },
+      { running: 'yes' },
+    ])
+      expect(peerMessageSchema.safeParse({ ...msg, ...bad }).success).toBe(false);
+  });
   it('rejects non-hex colors (no CSS injection into canvas)', () => {
     const r = peerMessageSchema.safeParse({
       t: 'board-begin',
